@@ -1,0 +1,19 @@
+# Build directories
+build/
+build-asan/
+
+# Third-party (submodule, not vendored)
+third_party/JUCE/
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# IDE
+.vs/
+.vscode/
+*.suo
+*.user
+*.sdf
+*.sln.docstates

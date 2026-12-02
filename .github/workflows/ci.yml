@@ -1,0 +1,134 @@
+# Spec refs: §0.3 P8, §0.8, §13 Gates G2-G5; V2 Phases 0-5.
+name: LOUDSHOT CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: loudshot-ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  windows:
+    name: Windows / ${{ matrix.configuration }}
+    runs-on: windows-2022
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        configuration: [Debug, Release]
+    env:
+      BUILD_CONFIGURATION: ${{ matrix.configuration }}
+
+    steps:
+      - name: Check out LOUDSHOT
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      # JUCE is excluded by .gitignore, so fetch the exact 8.0.15 commit used by this project.
+      - name: Check out pinned JUCE 8.0.15
+        uses: actions/checkout@v7.0.1
+        with:
+          repository: juce-framework/JUCE
+          ref: 91ad83ae34a81e0833b1a2b0866f54846370ae53
+          path: third_party/JUCE
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Configure CMake
+        shell: pwsh
+        run: cmake -S . -B build -G "Visual Studio 17 2022" -A x64
+
+      - name: Build all targets
+        shell: pwsh
+        run: cmake --build build --config $env:BUILD_CONFIGURATION --parallel
+
+      - name: Run G2-G5 and V2 golden validations
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $configuration = $env:BUILD_CONFIGURATION
+          $reportDir = Join-Path $PWD "reports/$configuration"
+          New-Item -ItemType Directory -Path $reportDir -Force | Out-Null
+
+          $ebuVector = Join-Path $PWD "tests/ebu/seq-3341-1-16bit.wav"
+          $cases = @(
+              @{ Name = "G2Validation"; Executable = "build/G2Validation_artefacts/$configuration/G2Validation.exe"; Arguments = @() },
+              @{ Name = "G3Validation"; Executable = "build/G3Validation_artefacts/$configuration/G3Validation.exe"; Arguments = @() },
+              @{ Name = "G4Validation"; Executable = "build/G4Validation_artefacts/$configuration/G4Validation.exe"; Arguments = @() },
+              @{ Name = "G5Validation"; Executable = "build/G5Validation_artefacts/$configuration/G5Validation.exe"; Arguments = @() },
+              @{ Name = "AnalyzerGoldenValidation"; Executable = "build/AnalyzerGoldenValidation_artefacts/$configuration/AnalyzerGoldenValidation.exe"; Arguments = @($ebuVector, "T1") }
+          )
+
+          foreach ($case in $cases) {
+              $executable = Join-Path $PWD $case.Executable
+              $logPath = Join-Path $reportDir "$($case.Name).log"
+              $testArguments = $case.Arguments
+              Write-Host "Running $($case.Name) ($configuration)"
+              & $executable @testArguments 2>&1 | Tee-Object -FilePath $logPath
+              $testExitCode = $LASTEXITCODE
+              if ($testExitCode -ne 0) {
+                  throw "$($case.Name) failed with exit code $testExitCode"
+              }
+          }
+
+      - name: Download and verify pluginval 1.0.4
+        if: matrix.configuration == 'Release'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $archive = Join-Path $env:RUNNER_TEMP "pluginval_Windows.zip"
+          $url = "https://github.com/Tracktion/pluginval/releases/download/v1.0.4/pluginval_Windows.zip"
+          $expectedSha256 = "c08e61ce3b96db41636f8ec7e76f4c7e2c13ebdac7fa1b5a1f52b4f32ec715ab"
+          Invoke-WebRequest -Uri $url -OutFile $archive
+          $actualSha256 = (Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ($actualSha256 -ne $expectedSha256) {
+              throw "pluginval SHA-256 mismatch: expected $expectedSha256, got $actualSha256"
+          }
+
+          $toolDir = Join-Path $env:RUNNER_TEMP "pluginval"
+          Expand-Archive -LiteralPath $archive -DestinationPath $toolDir -Force
+          $tool = Get-ChildItem -LiteralPath $toolDir -Filter "pluginval.exe" -Recurse | Select-Object -First 1
+          if ($null -eq $tool) {
+              throw "pluginval.exe was not found in the verified archive"
+          }
+          "PLUGINVAL_EXE=$($tool.FullName)" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+
+      - name: Validate Release VST3 with strictness 10
+        if: matrix.configuration == 'Release'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $plugin = Join-Path $PWD "build/LOUDSHOT_artefacts/Release/VST3/LOUDSHOT.vst3"
+          if (-not (Test-Path -LiteralPath $plugin)) {
+              throw "Release VST3 was not found: $plugin"
+          }
+          $reportDir = Join-Path $PWD "reports/Release/pluginval"
+          New-Item -ItemType Directory -Path $reportDir -Force | Out-Null
+          & $env:PLUGINVAL_EXE --strictness-level 10 --output-dir $reportDir $plugin 2>&1 |
+              Tee-Object -FilePath (Join-Path $reportDir "pluginval.log")
+          if ($LASTEXITCODE -ne 0) {
+              throw "pluginval failed with exit code $LASTEXITCODE"
+          }
+
+      - name: Upload validation reports
+        if: always()
+        uses: actions/upload-artifact@v7.0.0
+        with:
+          name: loudshot-validation-${{ matrix.configuration }}
+          path: reports/${{ matrix.configuration }}/
+          if-no-files-found: warn
+
+      - name: Upload Release VST3
+        if: always() && matrix.configuration == 'Release'
+        uses: actions/upload-artifact@v7.0.0
+        with:
+          name: loudshot-vst3-release
+          path: build/LOUDSHOT_artefacts/Release/VST3/LOUDSHOT.vst3/
+          if-no-files-found: warn

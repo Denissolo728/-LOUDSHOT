@@ -1,0 +1,1 @@
+Leia AGENTS.md e docs/SPEC.md antes de qualquer trabalho.
