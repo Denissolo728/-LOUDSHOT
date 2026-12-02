@@ -103,9 +103,9 @@ target_link_libraries(LOUDSHOT
         juce::juce_recommended_warning_flags)
 
 # ---------------------------------------------------------------------------
-# §13 Phase 2 (Gate G2): headless validation harness for T4/T5/T6/T11. Compiles
-# the same §4 DSP sources as a console app so the full chain + processor run
-# without a host. T11 budget is asserted in Release only (juce::isDebugBuild).
+# §13 Phase 2 (Gate G2): headless validation harness for T4/T5/T6/T11. The
+# processor/editor host glue is compiled into the harness; DSP algorithms come
+# from loudshot_core. T11 budget is asserted in Release only (juce::isDebugBuild).
 # ---------------------------------------------------------------------------
 juce_add_console_app(G2Validation
     PRODUCT_NAME "G2Validation"
@@ -117,7 +117,8 @@ juce_generate_juce_header(G2Validation)
 target_sources(G2Validation
     PRIVATE
         tests/g2_validation.cpp
-        Source/LoudshotProcessor.cpp)
+        Source/LoudshotProcessor.cpp
+        Source/LoudshotEditor.cpp)
 
 target_compile_features(G2Validation PRIVATE cxx_std_20)
 
@@ -145,8 +146,8 @@ target_link_libraries(G2Validation
 
 # ---------------------------------------------------------------------------
 # §13 Phase 3 (Gate G3): metering (T1/T2/T3) + AI (T8/T9 + LIVE convergence) harness.
-# Compiles the same DSP + Editor sources; EBU vectors are read from tests/ebu/ when
-# present (T1/T2 opt-in).
+# Compiles the processor/editor host glue; DSP algorithms come from loudshot_core.
+# EBU vectors are read from tests/ebu/ when present (T1/T2 opt-in).
 # ---------------------------------------------------------------------------
 juce_add_console_app(G3Validation
     PRODUCT_NAME "G3Validation"
@@ -158,7 +159,8 @@ juce_generate_juce_header(G3Validation)
 target_sources(G3Validation
     PRIVATE
         tests/g3_validation.cpp
-        Source/LoudshotProcessor.cpp)
+        Source/LoudshotProcessor.cpp
+        Source/LoudshotEditor.cpp)
 
 target_compile_features(G3Validation PRIVATE cxx_std_20)
 
@@ -328,7 +330,8 @@ juce_generate_juce_header(G5Validation)
 target_sources(G5Validation
     PRIVATE
         tests/g5_validation.cpp
-        Source/LoudshotProcessor.cpp)
+        Source/LoudshotProcessor.cpp
+        Source/LoudshotEditor.cpp)
 
 target_compile_features(G5Validation PRIVATE cxx_std_20)
 
@@ -356,7 +359,7 @@ target_link_libraries(G5Validation
 
 # ---------------------------------------------------------------------------
 # Phase 6 (ITEM 2): offline render tool for independent LUFS/TP validation.
-# Links loudshot_core.
+# Links loudshot_core and compiles the processor/editor host glue.
 # ---------------------------------------------------------------------------
 juce_add_console_app(RenderTest
     PRODUCT_NAME "RenderTest"
@@ -367,7 +370,9 @@ juce_generate_juce_header(RenderTest)
 
 target_sources(RenderTest
     PRIVATE
-        tests/render_test.cpp)
+        tests/render_test.cpp
+        Source/LoudshotProcessor.cpp
+        Source/LoudshotEditor.cpp)
 
 target_compile_features(RenderTest PRIVATE cxx_std_20)
 

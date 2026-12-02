@@ -564,3 +564,17 @@ feedback) or the Phase 5 roadmap successor.
 - After owner authorization, `gh repo view Denissolo728/-LOUDSHOT` was attempted and failed before
   contacting GitHub: the sandbox denied TCP access to `api.github.com:443`. Publishing remains
   blocked by this execution environment; no local repository metadata or remote state was changed.
+- Owner supplied updated execution permissions; authenticated `gh` access and outbound network
+  now work in the active environment. Initialized this workspace as Git branch `main` and pushed
+  commit `c692a91` (49 files, 11,349 insertions) to `Denissolo728/-LOUDSHOT`; JUCE/build folders
+  were excluded. GitHub accepted the EBU test vector of 67.66 MB with its >50 MB recommendation
+  warning. First workflow run: [LOUDSHOT CI #46994599849](https://github.com/Denissolo728/-LOUDSHOT/actions/runs/46994599849).
+- First hosted Debug and Release jobs both configured CMake successfully, then failed at
+  `Build all targets`: G2/G3/G5 lacked the editor implementation required by
+  `LoudshotAudioProcessor::createEditor()`, and RenderTest lacked processor/editor host glue.
+  The job logs confirmed LNK2019/LNK1120 for these symbols; algorithm modules remain linked via
+  `loudshot_core`.
+- Corrected `CMakeLists.txt` to compile the processor/editor host glue into G2/G3/G5 and
+  RenderTest; updated target comments. `git diff --check` passes. Exact next step: commit/push
+  this build fix and review the second hosted Debug/Release run, including golden tests and
+  pluginval.
