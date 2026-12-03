@@ -588,3 +588,17 @@ feedback) or the Phase 5 roadmap successor.
   commit `c692a91` run failed only at linking; the CMake host-glue fix in `ec64dfc` resolved it.
   GitHub accepted the 67.66 MB EBU WAV with a recommendation warning (>50 MB). Exact next step:
   continue with the owner's next project priority; the hosted Windows CI is verified.
+
+## Post-release maintenance — CI VST3 package and Windows quick start
+- Prepared `build/package/LOUDSHOT-CI-ec64dfc-Windows-x64.zip` from the verified Release
+  artifact of CI run #46997136513. It contains the VST3 bundle, Portuguese Windows install/test
+  guide, and SHA-256 manifest. The archive expands successfully; plugin SHA-256 is
+  `1CF1A2C079EABFC0E2E3538FEEEDDF3A3EC96FB19B68D6D468A72E9FEF4B547F`; ZIP SHA-256 is
+  `F2C76BD913170CD3C19978481BACA441C558BED47EDEB022C18882523885420F`.
+- Added `docs/INSTALL_WINDOWS_PT_BR.md` with VST3 installation, quick host check, and
+  troubleshooting steps. This is a commit-identified CI build snapshot, not a new formal release;
+  plugin metadata still displays `v1.0.0-beta1`. This package contains the VST3 only; it does not
+  contain the Standalone executable.
+- Manual installation/DAW listening check has not been performed. Exact next step: install this
+  package in the owner's DAW and report any scan, load, or audio-path issue before considering a
+  new release version.
