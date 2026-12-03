@@ -575,6 +575,16 @@ feedback) or the Phase 5 roadmap successor.
   The job logs confirmed LNK2019/LNK1120 for these symbols; algorithm modules remain linked via
   `loudshot_core`.
 - Corrected `CMakeLists.txt` to compile the processor/editor host glue into G2/G3/G5 and
-  RenderTest; updated target comments. `git diff --check` passes. Exact next step: commit/push
-  this build fix and review the second hosted Debug/Release run, including golden tests and
-  pluginval.
+  RenderTest; updated target comments. `git diff --check` passed. The fix was committed and pushed
+  as `ec64dfc`; the second hosted Debug/Release run and pluginval evidence follow.
+- Second hosted run on commit `ec64dfc` completed successfully:
+  [LOUDSHOT CI #46997136513](https://github.com/Denissolo728/-LOUDSHOT/actions/runs/46997136513)
+  — overall PASS. Debug and Release each configured CMake, built all targets, and passed G2/G3/G4/G5
+  with 0 failures. Analyzer T1 measured `-22.954 LUFS` (expected `-23 ±0.1`); T9–T16 passed 8/8,
+  T17–T23 passed 7/7, and T24–T31 passed 8/8 in both configurations. Release pluginval 1.0.4 at
+  strictness 10 reported `SUCCESS`. Artifacts `loudshot-validation-Debug`,
+  `loudshot-validation-Release`, and `loudshot-vst3-release` were uploaded.
+- Release CI gate: PASS, with evidence in run #46997136513 and artifacts above. The original
+  commit `c692a91` run failed only at linking; the CMake host-glue fix in `ec64dfc` resolved it.
+  GitHub accepted the 67.66 MB EBU WAV with a recommendation warning (>50 MB). Exact next step:
+  continue with the owner's next project priority; the hosted Windows CI is verified.
