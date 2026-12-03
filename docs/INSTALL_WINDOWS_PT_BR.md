@@ -51,4 +51,3 @@ No PowerShell, compare o hash exibido por este comando com o valor listado:
 ```powershell
 Get-FileHash .\LOUDSHOT.vst3\Contents\x86_64-win\LOUDSHOT.vst3 -Algorithm SHA256
 ```
-

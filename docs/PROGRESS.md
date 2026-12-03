@@ -594,7 +594,7 @@ feedback) or the Phase 5 roadmap successor.
   artifact of CI run #46997136513. It contains the VST3 bundle, Portuguese Windows install/test
   guide, and SHA-256 manifest. The archive expands successfully; plugin SHA-256 is
   `1CF1A2C079EABFC0E2E3538FEEEDDF3A3EC96FB19B68D6D468A72E9FEF4B547F`; ZIP SHA-256 is
-  `F2C76BD913170CD3C19978481BACA441C558BED47EDEB022C18882523885420F`.
+  `1FF559FF92E1E5EA5328AC180C6E0732FAEDFCEEC34139454175FED4A4D11FFD` (3,252,539 bytes).
 - Added `docs/INSTALL_WINDOWS_PT_BR.md` with VST3 installation, quick host check, and
   troubleshooting steps. This is a commit-identified CI build snapshot, not a new formal release;
   plugin metadata still displays `v1.0.0-beta1`. This package contains the VST3 only; it does not
