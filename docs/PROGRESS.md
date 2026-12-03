@@ -602,3 +602,15 @@ feedback) or the Phase 5 roadmap successor.
 - Manual installation/DAW listening check has not been performed. Exact next step: install this
   package in the owner's DAW and report any scan, load, or audio-path issue before considering a
   new release version.
+
+## Owner handoff — DAW validation and control context (2026-12-02)
+- Owner will install `build/package/LOUDSHOT-CI-ec64dfc-Windows-x64.zip` and test it in a DAW.
+  Await the DAW name/version and any scan, load, playback, or control observations before changing
+  the product UI.
+- Owner's next design requirement, recorded verbatim: “Quero definir de forma coreta os botões de
+  ajustes pois na versão antiga estava sem contexto as funções!” The goal is to define each
+  adjustment control's purpose and context clearly, based on the user's experience with the older
+  version.
+- Exact next step for the next session: review the owner's DAW test results, then map the existing
+  adjustment controls to clear functions and context before proposing or implementing UI changes.
+  Current phase remains post-release maintenance; no control redesign has started.
